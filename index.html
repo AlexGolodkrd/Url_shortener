@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkCut — Быстрое сокращение ссылок</title>
+    <style>
+        :root {
+            --bg-main: #09090b;
+            --card-bg: #121215;
+            --input-bg: #18181b;
+            --border-color: #27272a;
+            --border-focus: #6366f1;
+            --text-primary: #fafafa;
+            --text-secondary: #a1a1aa;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --success: #10b981;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.12), transparent 55%);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 28px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="url"] {
+            flex: 1;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            padding: 14px 16px;
+            font-size: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="url"]::placeholder {
+            color: #52525b;
+        }
+
+        input[type="url"]:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        button.primary-btn {
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            padding: 0 24px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        button.primary-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        button.primary-btn:active {
+            transform: scale(0.98);
+        }
+
+        button.primary-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .error-msg {
+            color: #f87171;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .result-box {
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+            display: none;
+            animation: slideUp 0.25s ease-out;
+        }
+
+        .result-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            gap: 12px;
+        }
+
+        .short-link {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 16px;
+            font-weight: 500;
+            color: #818cf8;
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .short-link:hover {
+            text-decoration: underline;
+            color: #a5b4fc;
+        }
+
+        .copy-btn {
+            background: #27272a;
+            color: var(--text-primary);
+            border: 1px solid #3f3f46;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .copy-btn:hover {
+            background: #3f3f46;
+        }
+
+        .copy-btn.copied {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: rgba(16, 185, 129, 0.4);
+            color: #34d399;
+        }
+
+        .meta-row {
+            margin-top: 18px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(24, 24, 27, 0.5);
+            padding: 14px;
+            border-radius: var(--radius);
+            border: 1px dashed var(--border-color);
+        }
+
+        .qr-wrapper {
+            background: #ffffff;
+            padding: 6px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .qr-wrapper img {
+            width: 80px;
+            height: 80px;
+            display: block;
+        }
+
+        .meta-info {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+
+        .badge.duplicate {
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .meta-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 520px) {
+            .input-group {
+                flex-direction: column;
+            }
+
+            button.primary-btn {
+                padding: 14px;
+            }
+
+            .container {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="brand">
+            <div class="brand-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+            </div>
+            <h1>LinkCut</h1>
+        </div>
+        <p class="subtitle">Превратите длинный громоздкий URL в аккуратную короткую ссылку с мгновенным редиректом и
+            QR-кодом.</p>
+
+        <div class="input-group">
+            <input type="url" id="urlInput" placeholder="https://example.com..." required>
+            <button class="primary-btn" id="shortenBtn">Сократить</button>
+        </div>
+        <div class="error-msg" id="errorMsg">Введите корректный URL, начинающийся с http:// или https://</div>
+
+        <div class="result-box" id="resultBox">
+            <div class="result-card">
+                <a href="#" target="_blank" class="short-link" id="shortLink"></a>
+                <button class="copy-btn" id="copyBtn">Копировать</button>
+            </div>
+
+            <div class="meta-row">
+                <div class="qr-wrapper">
+                    <img id="qrImage" src="" alt="QR-код">
+                </div>
+                <div class="meta-info">
+                    <span class="badge" id="statusBadge">Создана новая ссылка</span>
+                    <p class="meta-desc">Отсканируйте QR-код камерой смартфона для быстрого перехода или поделитесь
+                        ссылкой выше.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const urlInput = document.getElementById("urlInput");
+        const shortenBtn = document.getElementById("shortenBtn");
+        const errorMsg = document.getElementById("errorMsg");
+        const resultBox = document.getElementById("resultBox");
+        const shortLink = document.getElementById("shortLink");
+        const copyBtn = document.getElementById("copyBtn");
+        const qrImage = document.getElementById("qrImage");
+        const statusBadge = document.getElementById("statusBadge");
+
+        async function handleShorten() {
+            const rawUrl = urlInput.value.trim();
+            errorMsg.style.display = "none";
+
+            if (!rawUrl) {
+                errorMsg.style.display = "block";
+                return;
+            }
+
+            shortenBtn.disabled = true;
+            shortenBtn.innerText = "Обработка...";
+
+            try {
+                const response = await fetch("/shorten", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ url: rawUrl })
+                });
+
+                if (!response.ok) {
+                    throw new Error("Ошибка валидации URL");
+                }
+                const data = await response.json();
+                shortLink.href = data.short_url;
+                shortLink.innerText = data.short_url;
+                qrImage.src = `https://qrserver.com/api/1.0/qr?data=${encodeURIComponent(data.short_url)}`;
+                if (data.is_duplicate) {
+                    statusBadge.innerText = "Взята из базы (дубликат)";
+                    statusBadge.classList.add("duplicate");
+                } else {
+                    statusBadge.innerText = "Создана новая ссылка";
+                    statusBadge.classList.remove("duplicate");
+                }
+                resultBox.style.display = "block";
+                copyBtn.innerText = "Копировать";
+                copyBtn.classList.remove("copied");
+            } catch (err) {
+                errorMsg.style.display = "block";
+            } finally {
+                shortenBtn.disabled = false;
+                shortenBtn.innerText = "Сократить";
+            }
+        }
+        shortenBtn.addEventListener("click", handleShorten);
+        urlInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") handleShorten();
+        });
+        copyBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(shortLink.innerText);
+            copyBtn.innerText = "Скопировано ✓";
+            copyBtn.classList.add("copied");
+            setTimeout(() => {
+                copyBtn.innerText = "Копировать";
+                copyBtn.classList.remove("copied");
+            }, 2000);
+        });

@@ -1,0 +1,36 @@
+[project]
+name = "clck-clone"
+version = "0.1.0"
+description = "Минималистичный сервис сокращения ссылок на FastAPI с кэшированием в Redis и защитой от дублей"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "redis>=5.2.0",
+    "pydantic>=2.9.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E",   # Ошибки стандарта pycodestyle
+    "W",   # Предупреждения pycodestyle
+    "F",   # Логические ошибки Pyflakes (неиспользуемые импорты и переменные)
+    "I",   # Сортировка импортов (isort)
+    "UP",  # Обновление синтаксиса до современного Python (pyupgrade)
+    "B",   # Поиск частых багов (flake8-bugbear)
+]
+ignore = []
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

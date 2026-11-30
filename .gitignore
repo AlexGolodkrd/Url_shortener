@@ -1,0 +1,14 @@
+# Виртуальное окружение
+.venv/
+
+# Кэш Python и Ruff
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
+# Локальная база данных
+links.db
+
+# Системные файлы
+.DS_Store
+.env
